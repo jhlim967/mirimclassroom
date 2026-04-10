@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}주간 패널티{% endblock %}
+{% block content %}
+<section class="section-head spacious">
+    <div>
+        <p class="eyebrow">Penalty Board</p>
+        <h2>{{ current_week.strftime('%Y.%m.%d') }} 주 패널티</h2>
+        <p class="lead">해당 주의 패널티 대상자와 사유를 전체가 확인할 수 있습니다.</p>
+    </div>
+    <div class="actions">
+        <a class="ghost" href="{{ url_for('penalties', offset=prev_offset) }}">이전 주</a>
+        <a class="ghost" href="{{ url_for('penalties', offset=next_offset) }}">다음 주</a>
+    </div>
+</section>
+
+<section class="two-column">
+    {% if can_manage_penalties %}
+        <article class="panel form-panel">
+            <div class="section-head">
+                <div>
+                    <p class="eyebrow">Add Penalty</p>
+                    <h3>패널티 등록</h3>
+                </div>
+            </div>
+            <form method="post">
+                <input type="hidden" name="week_start" value="{{ current_week.isoformat() }}">
+                <label>
+                    학생 이름
+                    <input type="text" name="student_name" required>
+                </label>
+                <label>
+                    사유
+                    <textarea name="reason" rows="4" required></textarea>
+                </label>
+                <button type="submit">등록하기</button>
+            </form>
+        </article>
+    {% endif %}
+
+    <article class="panel">
+        <div class="stack-list">
+            {% for penalty in penalties %}
+                <div class="list-card">
+                    <div class="list-head">
+                        <strong>{{ penalty["student_name"] }}</strong>
+                        <span>{{ penalty["created_at"]|datetime_kor }}</span>
+                    </div>
+                    <p>{{ penalty["reason"] }}</p>
+                    <small>{{ penalty["creator_name"] }}</small>
+                    {% if can_manage_penalties %}
+                        <form method="post" action="{{ url_for('delete_penalty', penalty_id=penalty['id']) }}">
+                            <button class="ghost danger" type="submit">삭제</button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% else %}
+                <div class="empty-box">이번 주 등록된 패널티가 없습니다.</div>
+            {% endfor %}
+        </div>
+    </article>
+</section>
+{% endblock %}

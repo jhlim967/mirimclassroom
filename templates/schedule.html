@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% block title %}학사 일정{% endblock %}
+{% block content %}
+<section class="section-head spacious">
+    <div>
+        <p class="eyebrow">Academic Calendar</p>
+        <h2>{{ month_date.strftime('%Y년 %m월') }} 일정</h2>
+        <p class="lead">임박한 일정부터 확인하고, 달력과 월간 목록에서 전체 일정을 함께 관리할 수 있습니다.</p>
+    </div>
+    <div class="actions">
+        <a class="ghost" href="{{ url_for('schedule', month=prev_month.strftime('%Y-%m')) }}">이전 달</a>
+        <a class="ghost" href="{{ url_for('schedule', month=next_month.strftime('%Y-%m')) }}">다음 달</a>
+    </div>
+</section>
+
+<section class="two-column">
+    <article class="panel">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">Priority</p>
+                <h3>임박한 일정</h3>
+            </div>
+        </div>
+        <div class="stack-list">
+            {% for event in upcoming %}
+                <div class="list-card">
+                    <div class="list-head">
+                        <strong>{{ event["title"] }}</strong>
+                        <span>{{ event["event_date"]|date_kor }}</span>
+                    </div>
+                    <p class="pre-line">{{ event["description"] or "설명 없음" }}</p>
+                    {% if can_manage_schedule %}
+                        <div class="card-actions">
+                            <a class="ghost" href="{{ url_for('edit_event', event_id=event['id']) }}">수정</a>
+                            <form method="post" action="{{ url_for('delete_event', event_id=event['id']) }}">
+                                <button class="ghost danger" type="submit">삭제</button>
+                            </form>
+                        </div>
+                    {% endif %}
+                </div>
+            {% else %}
+                <div class="empty-box">예정된 일정이 없습니다.</div>
+            {% endfor %}
+        </div>
+    </article>
+
+    {% if can_manage_schedule %}
+        <div class="stack-list">
+            <article class="panel form-panel">
+                <div class="section-head">
+                    <div>
+                        <p class="eyebrow">Import</p>
+                        <h3>일정 불러오기</h3>
+                    </div>
+                </div>
+                <div class="hint-box">
+                    <p>현재 관리자 설정: <strong>{{ schedule_source_label }}</strong></p>
+                    <p>불러온 일정은 아래 `이번 달 일정` 목록에서 바로 수정하거나 삭제할 수 있습니다.</p>
+                </div>
+
+                {% if schedule_source == "pdf" %}
+                    <form method="post" enctype="multipart/form-data">
+                        <input type="hidden" name="form_type" value="import_pdf">
+                        <label>
+                            학사일정 PDF
+                            <input type="file" name="schedule_pdf" accept="application/pdf" required>
+                        </label>
+                        <label>
+                            학년도
+                            <input type="number" name="academic_year" value="{{ default_academic_year }}" min="2000" max="2100">
+                        </label>
+                        <label class="checkbox-row">
+                            <input type="checkbox" name="replace_existing" value="1" checked>
+                            <span>불러온 기간의 기존 일정을 교체</span>
+                        </label>
+                        <button type="submit">PDF에서 일정 가져오기</button>
+                    </form>
+                {% else %}
+                    <form method="post">
+                        <input type="hidden" name="form_type" value="import_neis">
+                        <label>
+                            시작일
+                            <input type="date" name="start_date" value="{{ default_import_start.isoformat() }}" required>
+                        </label>
+                        <label>
+                            종료일
+                            <input type="date" name="end_date" value="{{ default_import_end.isoformat() }}" required>
+                        </label>
+                        <label class="checkbox-row">
+                            <input type="checkbox" name="replace_existing" value="1" checked>
+                            <span>불러온 기간의 기존 일정을 교체</span>
+                        </label>
+                        <button type="submit">NEIS 학사일정 불러오기</button>
+                    </form>
+                {% endif %}
+            </article>
+
+            <article class="panel form-panel">
+                <div class="section-head">
+                    <div>
+                        <p class="eyebrow">Add Event</p>
+                        <h3>직접 일정 추가</h3>
+                    </div>
+                </div>
+                <form method="post">
+                    <input type="hidden" name="form_type" value="manual_event">
+                    <label>
+                        일정 제목
+                        <input type="text" name="title" required>
+                    </label>
+                    <label>
+                        날짜
+                        <input type="date" name="event_date" required>
+                    </label>
+                    <label>
+                        설명
+                        <textarea name="description" rows="4" placeholder="일정 메모나 안내사항을 적어 주세요."></textarea>
+                    </label>
+                    <button type="submit">일정 등록</button>
+                </form>
+            </article>
+        </div>
+    {% else %}
+        <article class="panel">
+            <div class="section-head">
+                <div>
+                    <p class="eyebrow">Source</p>
+                    <h3>일정 불러오기 방식</h3>
+                </div>
+            </div>
+            <div class="hint-box">
+                <p>현재 관리자 설정: <strong>{{ schedule_source_label }}</strong></p>
+                <p>불러온 일정과 직접 등록한 일정이 같은 달력에 함께 표시됩니다.</p>
+            </div>
+        </article>
+    {% endif %}
+</section>
+
+<section class="panel">
+    <div class="calendar-grid calendar-head">
+        <span>일</span>
+        <span>월</span>
+        <span>화</span>
+        <span>수</span>
+        <span>목</span>
+        <span>금</span>
+        <span>토</span>
+    </div>
+    {% for week in month_grid %}
+        <div class="calendar-grid">
+            {% for cell in week %}
+                <article class="calendar-cell {% if not cell.in_month %}muted-cell{% endif %} {% if cell.is_today %}today{% endif %}">
+                    <div class="calendar-date">
+                        <span>{{ cell.date.day }}</span>
+                        {% if cell.is_upcoming and cell.events %}
+                            <span class="pill accent">임박</span>
+                        {% endif %}
+                    </div>
+                    <div class="calendar-events">
+                        {% for event in cell.events %}
+                            <div class="calendar-event">{{ event["title"] }}</div>
+                        {% endfor %}
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% endfor %}
+</section>
+
+<section class="panel">
+    <div class="section-head">
+        <div>
+            <p class="eyebrow">Monthly List</p>
+            <h3>이번 달 일정</h3>
+        </div>
+    </div>
+    <div class="stack-list">
+        {% for event in events %}
+            <div class="list-card">
+                <div class="list-head">
+                    <strong>{{ event["title"] }}</strong>
+                    <span>{{ event["event_date"]|date_kor }}</span>
+                </div>
+                <p class="pre-line">{{ event["description"] or "설명 없음" }}</p>
+                {% if can_manage_schedule %}
+                    <div class="card-actions">
+                        <a class="ghost" href="{{ url_for('edit_event', event_id=event['id']) }}">수정</a>
+                        <form method="post" action="{{ url_for('delete_event', event_id=event['id']) }}">
+                            <button class="ghost danger" type="submit">삭제</button>
+                        </form>
+                    </div>
+                {% endif %}
+            </div>
+        {% else %}
+            <div class="empty-box">이번 달에 등록된 일정이 없습니다.</div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

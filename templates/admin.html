@@ -1,0 +1,273 @@
+{% extends "base.html" %}
+{% block title %}관리자{% endblock %}
+{% block content %}
+<section class="section-head spacious">
+    <div>
+        <p class="eyebrow">Admin Console</p>
+        <h2>관리자 설정</h2>
+        <p class="lead">학교 정보, 학사일정 불러오기 방식, NEIS 연동, 사용자 계정을 한 곳에서 관리합니다.</p>
+    </div>
+</section>
+
+<section class="admin-grid">
+    <article class="panel form-panel">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">Portal Settings</p>
+                <h3>기본 설정</h3>
+            </div>
+        </div>
+        <form method="post">
+            <input type="hidden" name="form_type" value="settings">
+            <input type="hidden" name="office_name" id="office_name" value="{{ settings.get('office_name', '') }}">
+            <input type="hidden" name="selected_school_name" id="selected_school_name" value="{{ settings.get('school_display_name', '') }}">
+            <label>
+                서비스명
+                <input type="text" name="school_name" value="{{ settings.get('school_name', '') }}">
+            </label>
+            <label>
+                반 이름
+                <input type="text" name="class_name" value="{{ settings.get('class_name', '') }}">
+            </label>
+            <label>
+                학사일정 불러오기 방식
+                <select name="schedule_source">
+                    {% for source_value, source_label in schedule_source_options %}
+                        <option value="{{ source_value }}" {% if settings.get('schedule_source', 'pdf') == source_value %}selected{% endif %}>
+                            {{ source_label }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </label>
+            <div class="helper-text">
+                일정 페이지에서 이 설정에 맞춰 PDF 자동 추출 또는 NEIS 학사일정 가져오기 화면이 표시됩니다.
+            </div>
+            <div class="school-search-panel">
+                <div class="section-head">
+                    <div>
+                        <p class="eyebrow">School Finder</p>
+                        <h3>교육청 / 학교 검색</h3>
+                    </div>
+                </div>
+
+                <label>
+                    교육청 선택
+                    <select id="office_selector">
+                        <option value="">교육청을 선택하세요</option>
+                        {% for office in office_options %}
+                            <option
+                                value="{{ office.code }}"
+                                data-office-name="{{ office.name }}"
+                                {% if settings.get('office_code', '') == office.code %}selected{% endif %}
+                            >
+                                {{ office.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </label>
+
+                <label>
+                    학교 검색
+                    <div class="search-inline">
+                        <input type="text" id="school_query" placeholder="예: 디지털, 상업, 공업고" autocomplete="off">
+                        <button type="button" id="school_search_button">검색</button>
+                    </div>
+                </label>
+
+                <div class="selected-school-box">
+                    <strong>현재 선택</strong>
+                    <p id="selected_school_summary">
+                        {% if settings.get('office_name') or settings.get('school_display_name') %}
+                            {{ settings.get('office_name', '교육청 미선택') }} / {{ settings.get('school_display_name', '학교 미선택') }}
+                        {% else %}
+                            아직 학교가 선택되지 않았습니다.
+                        {% endif %}
+                    </p>
+                </div>
+
+                <div id="school_search_status" class="helper-text">
+                    교육청을 고른 뒤 학교명을 입력하고 검색하세요. `NEIS_API_KEY` 환경변수가 없으면 sample 결과만 보여 실제 학교가 빠질 수 있습니다.
+                </div>
+                <div id="school_search_results" class="search-results"></div>
+            </div>
+            <label>
+                교육청 코드
+                <input type="text" name="office_code" id="office_code" value="{{ settings.get('office_code', '') }}" placeholder="예: B10" readonly>
+            </label>
+            <label>
+                학교 코드
+                <input type="text" name="school_code" id="school_code" value="{{ settings.get('school_code', '') }}" placeholder="예: 7010569" readonly>
+            </label>
+            <div class="helper-text">
+                NEIS API 키는 관리자 페이지가 아니라 서버 환경변수 `NEIS_API_KEY`에서 읽습니다.
+            </div>
+            <button type="submit">설정 저장</button>
+        </form>
+    </article>
+
+    <article class="panel form-panel">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">User Management</p>
+                <h3>사용자 추가</h3>
+            </div>
+        </div>
+        <form method="post">
+            <input type="hidden" name="form_type" value="user">
+            <label>
+                이름
+                <input type="text" name="name" required>
+            </label>
+            <label>
+                아이디
+                <input type="text" name="username" required>
+            </label>
+            <label>
+                비밀번호
+                <input type="password" name="password" required>
+            </label>
+            <label>
+                권한
+                <select name="role">
+                    <option value="student">학생</option>
+                    <option value="teacher">교사</option>
+                    <option value="career">취업 담당</option>
+                    <option value="admin">관리자</option>
+                </select>
+            </label>
+            <button type="submit">사용자 등록</button>
+        </form>
+    </article>
+
+    <article class="panel full-span">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">Accounts</p>
+                <h3>현재 사용자</h3>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>이름</th>
+                    <th>아이디</th>
+                    <th>권한</th>
+                    <th>생성일</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for user in users %}
+                    <tr>
+                        <td>{{ user["name"] }}</td>
+                        <td>{{ user["username"] }}</td>
+                        <td>{{ role_labels[user["role"]] }}</td>
+                        <td>{{ user["created_at"]|datetime_kor }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </article>
+</section>
+<script>
+(() => {
+    const officeSelector = document.getElementById("office_selector");
+    const officeCodeInput = document.getElementById("office_code");
+    const officeNameInput = document.getElementById("office_name");
+    const schoolCodeInput = document.getElementById("school_code");
+    const schoolNameInput = document.getElementById("selected_school_name");
+    const schoolQueryInput = document.getElementById("school_query");
+    const schoolSearchButton = document.getElementById("school_search_button");
+    const schoolSearchStatus = document.getElementById("school_search_status");
+    const schoolSearchResults = document.getElementById("school_search_results");
+    const selectedSchoolSummary = document.getElementById("selected_school_summary");
+
+    function syncOfficeSelection() {
+        const option = officeSelector.options[officeSelector.selectedIndex];
+        officeCodeInput.value = option?.value || "";
+        officeNameInput.value = option?.dataset.officeName || "";
+        if (!option?.value) {
+            schoolSearchStatus.textContent = "교육청을 먼저 선택해 주세요.";
+        }
+    }
+
+    function updateSelectedSummary() {
+        const officeName = officeNameInput.value || "교육청 미선택";
+        const schoolName = schoolNameInput.value || "학교 미선택";
+        selectedSchoolSummary.textContent = `${officeName} / ${schoolName}`;
+    }
+
+    function renderResults(schools) {
+        schoolSearchResults.innerHTML = "";
+        if (!schools.length) {
+            return;
+        }
+
+        for (const school of schools) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "search-result-item";
+            button.innerHTML = `
+                <strong>${school.school_name}</strong>
+                <span>${school.school_type || "학교 구분 없음"}</span>
+                <small>${school.address || "주소 정보 없음"}</small>
+            `;
+            button.addEventListener("click", () => {
+                officeSelector.value = school.office_code;
+                officeCodeInput.value = school.office_code;
+                officeNameInput.value = school.office_name;
+                schoolCodeInput.value = school.school_code;
+                schoolNameInput.value = school.school_name;
+                updateSelectedSummary();
+                schoolSearchStatus.textContent = `${school.school_name}을 선택했습니다. 설정 저장을 누르면 반영됩니다.`;
+            });
+            schoolSearchResults.appendChild(button);
+        }
+    }
+
+    async function searchSchools() {
+        const officeCode = officeSelector.value;
+        const query = schoolQueryInput.value.trim();
+
+        if (!officeCode) {
+            schoolSearchStatus.textContent = "교육청을 먼저 선택해 주세요.";
+            return;
+        }
+        if (query.length < 2) {
+            schoolSearchStatus.textContent = "학교명은 2글자 이상 입력해 주세요.";
+            return;
+        }
+
+        schoolSearchStatus.textContent = "학교를 검색하고 있습니다...";
+        schoolSearchResults.innerHTML = "";
+
+        const params = new URLSearchParams({ office_code: officeCode, query });
+
+        try {
+            const response = await fetch(`{{ url_for('search_schools_api') }}?${params.toString()}`);
+            const payload = await response.json();
+            renderResults(payload.schools || []);
+            schoolSearchStatus.textContent = payload.message || `${(payload.schools || []).length}개의 검색 결과를 찾았습니다.`;
+        } catch (error) {
+            schoolSearchStatus.textContent = "학교 검색 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.";
+        }
+    }
+
+    officeSelector.addEventListener("change", () => {
+        syncOfficeSelection();
+        updateSelectedSummary();
+    });
+    schoolSearchButton.addEventListener("click", searchSchools);
+    schoolQueryInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            searchSchools();
+        }
+    });
+
+    syncOfficeSelection();
+    updateSelectedSummary();
+})();
+</script>
+{% endblock %}

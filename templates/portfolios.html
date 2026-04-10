@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}포트폴리오{% endblock %}
+{% block content %}
+<section class="section-head spacious">
+    <div>
+        <p class="eyebrow">Portfolio</p>
+        <h2>{% if can_view_all %}학생 전체 포트폴리오{% else %}내 포트폴리오{% endif %}</h2>
+        <p class="lead">교사는 전체 열람이 가능하고, 학생은 본인 포트폴리오만 볼 수 있도록 권한을 분리했습니다.</p>
+    </div>
+</section>
+
+<section class="two-column">
+    {% if can_submit_portfolio %}
+        <article class="panel form-panel">
+            <div class="section-head">
+                <div>
+                    <p class="eyebrow">Submit</p>
+                    <h3>포트폴리오 등록</h3>
+                </div>
+            </div>
+            <form method="post">
+                <label>
+                    제목
+                    <input type="text" name="title" required>
+                </label>
+                <label>
+                    한 줄 소개
+                    <input type="text" name="summary">
+                </label>
+                <label>
+                    링크
+                    <input type="url" name="link" placeholder="https://">
+                </label>
+                <label>
+                    상세 내용
+                    <textarea name="content" rows="6" required></textarea>
+                </label>
+                <button type="submit">등록하기</button>
+            </form>
+        </article>
+    {% endif %}
+
+    <article class="panel">
+        <div class="stack-list">
+            {% for portfolio in portfolios %}
+                <div class="list-card">
+                    <div class="list-head">
+                        <strong>{{ portfolio["title"] }}</strong>
+                        <span>{{ portfolio["updated_at"]|datetime_kor }}</span>
+                    </div>
+                    <p class="company">{{ portfolio["student_name"] }} ({{ portfolio["student_username"] }})</p>
+                    {% if portfolio["summary"] %}
+                        <p>{{ portfolio["summary"] }}</p>
+                    {% endif %}
+                    <p>{{ portfolio["content"] }}</p>
+                    <div class="inline-meta">
+                        {% if portfolio["link"] %}
+                            <a href="{{ portfolio['link'] }}" target="_blank" rel="noreferrer">포트폴리오 열기</a>
+                        {% endif %}
+                    </div>
+                    {% if can_view_all or g.user["id"] == portfolio["student_id"] %}
+                        <form method="post" action="{{ url_for('delete_portfolio', portfolio_id=portfolio['id']) }}">
+                            <button class="ghost danger" type="submit">삭제</button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% else %}
+                <div class="empty-box">등록된 포트폴리오가 없습니다.</div>
+            {% endfor %}
+        </div>
+    </article>
+</section>
+{% endblock %}

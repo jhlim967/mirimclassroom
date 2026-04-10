@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}급식{% endblock %}
+{% block content %}
+<section class="section-head spacious">
+    <div>
+        <p class="eyebrow">Meal Board</p>
+        <h2>{{ week_start.strftime('%m월 %d일') }} 주간 급식</h2>
+        <p class="lead">NEIS 학교 급식 API를 연결하면 자동으로 주간 식단을 불러옵니다.</p>
+    </div>
+    <div class="actions">
+        <a class="ghost" href="{{ url_for('meals', offset=prev_offset) }}">이전 주</a>
+        <a class="ghost" href="{{ url_for('meals', offset=next_offset) }}">다음 주</a>
+        {% if can_refresh_meals %}
+            <a class="ghost" href="{{ url_for('meals', offset=current_offset, refresh=1) }}">새로 불러오기</a>
+        {% endif %}
+    </div>
+</section>
+
+<section class="card-grid">
+    {% for meal in meal_entries %}
+        <article class="panel meal-card">
+            <p class="eyebrow">{{ meal["date"].strftime('%A') }}</p>
+            <h3>{{ meal["date"].strftime('%m.%d') }}</h3>
+            <p class="pre-line">{{ meal["content"] }}</p>
+        </article>
+    {% endfor %}
+</section>
+{% endblock %}

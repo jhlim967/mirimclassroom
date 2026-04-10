@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}일정 수정{% endblock %}
+{% block content %}
+<section class="section-head spacious">
+    <div>
+        <p class="eyebrow">Edit Event</p>
+        <h2>일정 수정</h2>
+        <p class="lead">불러온 일정이든 직접 추가한 일정이든 같은 방식으로 수정할 수 있습니다.</p>
+    </div>
+    <div class="actions">
+        <a class="ghost" href="{{ url_for('schedule', month=event['event_date'].strftime('%Y-%m')) }}">일정으로 돌아가기</a>
+    </div>
+</section>
+
+<section class="panel form-panel">
+    <form method="post">
+        <label>
+            일정 제목
+            <input type="text" name="title" value="{{ event['title'] }}" required>
+        </label>
+        <label>
+            날짜
+            <input type="date" name="event_date" value="{{ event['event_date'].isoformat() }}" required>
+        </label>
+        <label>
+            설명
+            <textarea name="description" rows="6">{{ event['description'] }}</textarea>
+        </label>
+        <div class="card-actions">
+            <button type="submit">수정 저장</button>
+            <a class="ghost" href="{{ url_for('schedule', month=event['event_date'].strftime('%Y-%m')) }}">취소</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

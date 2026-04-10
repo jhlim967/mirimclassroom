@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block title %}대시보드{% endblock %}
+{% block content %}
+<section class="hero-card">
+    <div>
+        <p class="eyebrow">Weekly Focus</p>
+        <h2>이번 주 학급 운영 현황</h2>
+        <p class="lead">임박한 일정, 공지, 취업 정보, 패널티를 한 번에 확인할 수 있는 시작 화면입니다.</p>
+    </div>
+    {% if urgent_events %}
+        <div class="urgent-list">
+            {% for event in urgent_events %}
+                <div class="urgent-item">
+                    <span class="pill danger">임박 일정</span>
+                    <strong>{{ event["title"] }}</strong>
+                    <span>{{ event["event_date"]|date_kor }}</span>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-box">14일 이내 임박한 일정이 없습니다.</div>
+    {% endif %}
+</section>
+
+<section class="stats-grid">
+    <article class="stat-card">
+        <p>다가오는 일정</p>
+        <strong>{{ upcoming_events|length }}</strong>
+    </article>
+    <article class="stat-card">
+        <p>이번 주 패널티</p>
+        <strong>{{ penalties|length }}</strong>
+    </article>
+    <article class="stat-card">
+        <p>등록된 포트폴리오</p>
+        <strong>{% if can_view_all %}{{ portfolio_count }}{% else %}{{ student_portfolio_count }}{% endif %}</strong>
+    </article>
+    <article class="stat-card">
+        <p>최근 취업 정보</p>
+        <strong>{{ recent_posts|length }}</strong>
+    </article>
+</section>
+
+<section class="dashboard-grid">
+    <article class="panel">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">Announcements</p>
+                <h3>공지사항</h3>
+            </div>
+        </div>
+
+        {% if can_manage_announcements %}
+            <form method="post" action="{{ url_for('create_announcement') }}" class="inline-form">
+                <input type="text" name="title" placeholder="공지 제목" required>
+                <textarea name="content" rows="3" placeholder="공지 내용을 입력하세요." required></textarea>
+                <button type="submit">공지 등록</button>
+            </form>
+        {% endif %}
+
+        <div class="stack-list">
+            {% for announcement in announcements %}
+                <div class="list-card">
+                    <div class="list-head">
+                        <strong>{{ announcement["title"] }}</strong>
+                        <span>{{ announcement["created_at"]|datetime_kor }}</span>
+                    </div>
+                    <p>{{ announcement["content"] }}</p>
+                    <small>{{ announcement["creator_name"] }}</small>
+                    {% if can_manage_announcements %}
+                        <form method="post" action="{{ url_for('delete_announcement', announcement_id=announcement['id']) }}">
+                            <button class="ghost danger" type="submit">삭제</button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% else %}
+                <div class="empty-box">등록된 공지가 없습니다.</div>
+            {% endfor %}
+        </div>
+    </article>
+
+    <article class="panel">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">Upcoming</p>
+                <h3>가까운 일정</h3>
+            </div>
+            <a class="ghost" href="{{ url_for('schedule') }}">달력 보기</a>
+        </div>
+        <div class="stack-list">
+            {% for event in upcoming_events %}
+                <div class="list-card compact">
+                    <strong>{{ event["title"] }}</strong>
+                    <span>{{ event["event_date"]|date_kor }}</span>
+                    <p>{{ event["description"] or "세부 설명 없음" }}</p>
+                </div>
+            {% else %}
+                <div class="empty-box">예정된 일정이 없습니다.</div>
+            {% endfor %}
+        </div>
+    </article>
+
+    <article class="panel">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">Career</p>
+                <h3>최근 취업 정보</h3>
+            </div>
+            <a class="ghost" href="{{ url_for('employment') }}">전체 보기</a>
+        </div>
+        <div class="stack-list">
+            {% for post in recent_posts %}
+                <div class="list-card compact">
+                    <strong>{{ post["title"] }}</strong>
+                    <span>{{ post["company"] }}</span>
+                    <p>{{ post["content"] }}</p>
+                </div>
+            {% else %}
+                <div class="empty-box">등록된 취업 정보가 없습니다.</div>
+            {% endfor %}
+        </div>
+    </article>
+
+    <article class="panel">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">Assignments</p>
+                <h3>최근 과제</h3>
+            </div>
+            <a class="ghost" href="{{ url_for('assignments') }}">전체 보기</a>
+        </div>
+        <div class="stack-list">
+            {% for assignment in assignments %}
+                <div class="list-card compact">
+                    <strong>{{ assignment["title"] }}</strong>
+                    <span>{{ assignment["due_at"]|datetime_kor if assignment["due_at"] else "마감일 없음" }}</span>
+                    <p>{{ assignment["description"] or "설명 없음" }}</p>
+                </div>
+            {% else %}
+                <div class="empty-box">등록된 과제가 없습니다.</div>
+            {% endfor %}
+        </div>
+    </article>
+
+    <article class="panel">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">Weekly Penalty</p>
+                <h3>이번 주 패널티 대상자</h3>
+            </div>
+            <a class="ghost" href="{{ url_for('penalties') }}">관리 보기</a>
+        </div>
+        <div class="stack-list">
+            {% for penalty in penalties %}
+                <div class="list-card compact">
+                    <strong>{{ penalty["student_name"] }}</strong>
+                    <span>{{ penalty["reason"] }}</span>
+                </div>
+            {% else %}
+                <div class="empty-box">이번 주 패널티 대상자가 없습니다.</div>
+            {% endfor %}
+        </div>
+    </article>
+</section>
+{% endblock %}

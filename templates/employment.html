@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}취업 정보{% endblock %}
+{% block content %}
+<section class="section-head spacious">
+    <div>
+        <p class="eyebrow">Career Desk</p>
+        <h2>취업 정보 게시판</h2>
+        <p class="lead">취업 담당자와 관리자가 채용 공고, 설명회, 면접 일정을 공유할 수 있습니다.</p>
+    </div>
+</section>
+
+<section class="two-column">
+    {% if can_manage_employment %}
+        <article class="panel form-panel">
+            <div class="section-head">
+                <div>
+                    <p class="eyebrow">Post Job</p>
+                    <h3>새 취업 정보 등록</h3>
+                </div>
+            </div>
+            <form method="post">
+                <label>
+                    공고명
+                    <input type="text" name="title" required>
+                </label>
+                <label>
+                    기업명
+                    <input type="text" name="company" required>
+                </label>
+                <label>
+                    안내 링크
+                    <input type="url" name="url" placeholder="https://">
+                </label>
+                <label>
+                    내용
+                    <textarea name="content" rows="5" required></textarea>
+                </label>
+                <button type="submit">등록하기</button>
+            </form>
+        </article>
+    {% endif %}
+
+    <article class="panel">
+        <div class="stack-list">
+            {% for post in posts %}
+                <div class="list-card">
+                    <div class="list-head">
+                        <strong>{{ post["title"] }}</strong>
+                        <span>{{ post["created_at"]|datetime_kor }}</span>
+                    </div>
+                    <p class="company">{{ post["company"] }}</p>
+                    <p>{{ post["content"] }}</p>
+                    <div class="inline-meta">
+                        <small>{{ post["creator_name"] }}</small>
+                        {% if post["url"] %}
+                            <a href="{{ post['url'] }}" target="_blank" rel="noreferrer">링크 열기</a>
+                        {% endif %}
+                    </div>
+                    {% if can_manage_employment %}
+                        <form method="post" action="{{ url_for('delete_employment', post_id=post['id']) }}">
+                            <button class="ghost danger" type="submit">삭제</button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% else %}
+                <div class="empty-box">등록된 취업 정보가 없습니다.</div>
+            {% endfor %}
+        </div>
+    </article>
+</section>
+{% endblock %}

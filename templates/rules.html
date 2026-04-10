@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}학급 규칙{% endblock %}
+{% block content %}
+<section class="section-head spacious">
+    <div>
+        <p class="eyebrow">Rules</p>
+        <h2>학급 규칙</h2>
+        <p class="lead">반 운영에 필요한 기본 규칙을 항상 보이도록 정리했습니다.</p>
+    </div>
+</section>
+
+<section class="two-column">
+    {% if can_manage_rules %}
+        <article class="panel form-panel">
+            <div class="section-head">
+                <div>
+                    <p class="eyebrow">Add Rule</p>
+                    <h3>규칙 추가</h3>
+                </div>
+            </div>
+            <form method="post">
+                <label>
+                    규칙 내용
+                    <textarea name="content" rows="4" required></textarea>
+                </label>
+                <button type="submit">추가하기</button>
+            </form>
+        </article>
+    {% endif %}
+
+    <article class="panel">
+        <ol class="rule-list">
+            {% for rule in rules %}
+                <li>
+                    <span>{{ rule["content"] }}</span>
+                    {% if can_manage_rules %}
+                        <form method="post" action="{{ url_for('delete_rule', rule_id=rule['id']) }}">
+                            <button class="ghost danger" type="submit">삭제</button>
+                        </form>
+                    {% endif %}
+                </li>
+            {% else %}
+                <li class="empty-box">등록된 규칙이 없습니다.</li>
+            {% endfor %}
+        </ol>
+    </article>
+</section>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}과제 관리{% endblock %}
+{% block content %}
+<section class="section-head spacious">
+    <div>
+        <p class="eyebrow">Assignments</p>
+        <h2>과제 관리</h2>
+        <p class="lead">관리자와 교사는 과제를 등록하고, 학생은 같은 화면에서 마감일과 설명을 확인할 수 있습니다.</p>
+    </div>
+</section>
+
+<section class="two-column">
+    {% if can_manage_assignments %}
+        <article class="panel form-panel">
+            <div class="section-head">
+                <div>
+                    <p class="eyebrow">Add Assignment</p>
+                    <h3>과제 등록</h3>
+                </div>
+            </div>
+            <form method="post">
+                <label>
+                    과제 제목
+                    <input type="text" name="title" required>
+                </label>
+                <label>
+                    마감 일시
+                    <input type="datetime-local" name="due_at">
+                </label>
+                <label>
+                    상세 설명
+                    <textarea name="description" rows="6" placeholder="제출 형식, 분량, 링크 등을 적어 주세요."></textarea>
+                </label>
+                <button type="submit">과제 등록</button>
+            </form>
+        </article>
+    {% endif %}
+
+    <article class="panel">
+        <div class="stack-list">
+            {% for assignment in assignments %}
+                <div class="list-card">
+                    <div class="list-head">
+                        <strong>{{ assignment["title"] }}</strong>
+                        <span>{{ assignment["due_at"]|datetime_kor if assignment["due_at"] else "마감일 없음" }}</span>
+                    </div>
+                    <p>{{ assignment["description"] or "설명 없음" }}</p>
+                    <div class="inline-meta">
+                        <small>{{ assignment["creator_name"] }}</small>
+                    </div>
+                    {% if can_manage_assignments %}
+                        <form method="post" action="{{ url_for('delete_assignment', assignment_id=assignment['id']) }}">
+                            <button class="ghost danger" type="submit">삭제</button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% else %}
+                <div class="empty-box">등록된 과제가 없습니다.</div>
+            {% endfor %}
+        </div>
+    </article>
+</section>
+{% endblock %}
