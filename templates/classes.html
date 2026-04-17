@@ -1,0 +1,196 @@
+﻿{% extends "base.html" %}
+{% block title %}학급 목록{% endblock %}
+{% block content %}
+<section class="hero-card landing-hero classes-head" id="active-classes">
+    <div>
+        <p class="eyebrow">Classes</p>
+        <h2>오늘의 미림 클래스룸</h2>
+        <p class="lead">학급을 선택하면 대시보드가 열리고, 메인에서는 학급 목록과 이번 달 일정, 오늘 급식을 한눈에 볼 수 있습니다.</p>
+    </div>
+    {% if can_create_classroom %}
+        <details class="quick-create">
+            <summary class="quick-create-button" aria-label="새 학급 만들기">+</summary>
+            <div class="panel quick-create-panel">
+                <div class="section-head compact">
+                    <h3>새 학급 만들기</h3>
+                    <p class="muted">학년도와 반 정보를 입력하면 바로 학급이 추가됩니다.</p>
+                </div>
+                <form method="post" class="two-column">
+                    <label>
+                        학년도
+                        <input type="number" name="academic_year" value="{{ today.year }}" required>
+                    </label>
+                    <label>
+                        학년
+                        <input type="number" name="grade" min="1" max="3" value="3" required>
+                    </label>
+                    <label>
+                        반
+                        <input type="number" name="class_number" min="1" value="1" required>
+                    </label>
+                    <label>
+                        표시 이름
+                        <input type="text" name="title" placeholder="예: 2026 3학년 2반">
+                    </label>
+                    <button type="submit">학급 추가</button>
+                </form>
+            </div>
+        </details>
+    {% endif %}
+</section>
+
+<section class="landing-showcase">
+    <section class="panel landing-panel classes-panel">
+        <div class="section-head compact">
+            <h3>학급 목록</h3>
+            <p class="muted">교사는 모든 학급을, 학생은 자신이 속한 학급만 확인할 수 있습니다.</p>
+        </div>
+        <div class="classroom-stack">
+            {% for classroom in accessible_classrooms %}
+                <article class="classroom-card featured-classroom-card">
+                    <div class="classroom-meta">
+                        <span class="classroom-slug">{{ classroom.slug }}</span>
+                        <strong>{{ classroom.title }}</strong>
+                    </div>
+                    <div class="button-row">
+                        <a class="ghost" href="{{ url_for('open_classroom', slug=classroom.slug) }}">들어가기</a>
+                        {% if g.user.role in ['admin', 'teacher'] %}
+                            <form method="post" action="{{ url_for('archive_classroom', classroom_id=classroom.id) }}">
+                                <button type="submit" class="ghost">보관</button>
+                            </form>
+                        {% endif %}
+                        {% if classroom.can_delete %}
+                            <form method="post" action="{{ url_for('delete_classroom', classroom_id=classroom.id) }}">
+                                <button type="submit" class="danger">삭제</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </article>
+            {% else %}
+                <p class="muted">아직 접근 가능한 학급이 없습니다.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <div class="landing-info-grid">
+        <section class="panel landing-panel slim-panel info-panel">
+            <div class="section-head compact">
+                <h3>가까운 학사일정</h3>
+                <p class="muted">지난 일정은 제외하고 가까운 3개만 보여줍니다.</p>
+            </div>
+            <div class="stack-list">
+                {% for event in month_events %}
+                    <article class="info-row event-row">
+                        <div>
+                            <strong>{{ event.title }}</strong>
+                            <p class="muted">{{ event.event_date.strftime('%Y.%m.%d') }}</p>
+                        </div>
+                        <span class="info-chip">일정</span>
+                    </article>
+                {% else %}
+                    <p class="muted">예정된 학사일정이 없습니다.</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="panel landing-panel slim-panel info-panel">
+            <div class="section-head compact with-link">
+                <div>
+                    <h3>오늘 급식</h3>
+                    <p class="muted">메인에는 오늘 중식 메뉴만 보여줍니다.</p>
+                </div>
+                <button type="button" class="ghost" id="openMealModal">급식 자세히 보기</button>
+            </div>
+            <section class="today-meal-card">
+                <div class="meal-preview-top">
+                    <strong>{{ today.strftime('%m.%d') }} {{ today.strftime('%A') }}</strong>
+                    <span class="meal-preview-badge">{{ today_lunch["name"] }}</span>
+                </div>
+                {% if today_lunch["dishes"] %}
+                    <ul class="meal-preview-list">
+                        {% for dish in today_lunch["dishes"] %}
+                            <li>{{ dish }}</li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="muted">오늘 등록된 중식 메뉴가 없습니다.</p>
+                {% endif %}
+            </section>
+        </section>
+    </div>
+</section>
+
+<div class="meal-modal-overlay" id="mealDetailModal" hidden>
+    <div class="meal-modal-card" role="dialog" aria-modal="true" aria-labelledby="mealDetailTitle">
+        <div class="section-head compact with-link">
+            <div>
+                <h3 id="mealDetailTitle">오늘 급식 상세</h3>
+                <p class="muted">{{ today.strftime('%Y.%m.%d') }} 급식을 자세히 볼 수 있습니다.</p>
+            </div>
+            <button type="button" class="ghost" id="closeMealModal">닫기</button>
+        </div>
+        <article class="panel meal-card">
+            <p class="eyebrow">{{ today.strftime('%A') }}</p>
+            <h3>{{ today.strftime('%m.%d') }}</h3>
+            <div class="meal-sections">
+                {% for section in today_meal_sections %}
+                    <section class="meal-section">
+                        <div class="meal-section-head">
+                            <strong>{{ section["name"] }}</strong>
+                            {% if section["calories"] %}
+                                <span>{{ section["calories"] }}</span>
+                            {% endif %}
+                        </div>
+                        {% if section["dishes"] %}
+                            <ul class="meal-dish-list">
+                                {% for dish in section["dishes"] %}
+                                    <li>{{ dish }}</li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                        {% if section["nutrition_lines"] %}
+                            <div class="meal-nutrition">
+                                {% for line in section["nutrition_lines"] %}
+                                    <p>{{ line }}</p>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </section>
+                {% endfor %}
+            </div>
+        </article>
+    </div>
+</div>
+
+<script>
+(() => {
+    const modal = document.getElementById('mealDetailModal');
+    const openButton = document.getElementById('openMealModal');
+    const closeButton = document.getElementById('closeMealModal');
+    if (!modal || !openButton || !closeButton) return;
+
+    const openModal = () => {
+        modal.hidden = false;
+        document.body.classList.add('modal-open');
+    };
+
+    const closeModal = () => {
+        modal.hidden = true;
+        document.body.classList.remove('modal-open');
+    };
+
+    openButton.addEventListener('click', openModal);
+    closeButton.addEventListener('click', closeModal);
+    modal.addEventListener('click', (event) => {
+        if (event.target === modal) {
+            closeModal();
+        }
+    });
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !modal.hidden) {
+            closeModal();
+        }
+    });
+})();
+</script>
+{% endblock %}

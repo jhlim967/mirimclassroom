@@ -42,6 +42,94 @@
 </section>
 
 <section class="dashboard-grid">
+    <article class="panel full-span">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">Monthly Calendar</p>
+                <h3>이번 달 통합 일정</h3>
+            </div>
+            <div class="actions">
+                <a class="ghost" href="{{ url_for('dashboard', dashboard_month=prev_dashboard_month.strftime('%Y-%m')) }}">이전 달</a>
+                <span class="calendar-month-label">{{ dashboard_month.strftime('%Y년 %m월') }}</span>
+                <a class="ghost" href="{{ url_for('dashboard', dashboard_month=next_dashboard_month.strftime('%Y-%m')) }}">다음 달</a>
+            </div>
+        </div>
+
+        <div class="calendar-legend">
+            <span class="legend-chip academic">학사 일정</span>
+            <span class="legend-chip assignment">과제</span>
+            <span class="legend-chip employment">취업 정보</span>
+        </div>
+
+        <div class="calendar-grid calendar-head">
+            <span>일</span>
+            <span>월</span>
+            <span>화</span>
+            <span>수</span>
+            <span>목</span>
+            <span>금</span>
+            <span>토</span>
+        </div>
+        {% for week in dashboard_calendar %}
+            <div class="calendar-grid">
+                {% for cell in week %}
+                    <article class="calendar-cell dashboard-calendar-cell {% if not cell.in_month %}muted-cell{% endif %} {% if cell.is_today %}today{% endif %} {% if dashboard_focused_date and cell.date == dashboard_focused_date %}selected{% endif %}">
+                        <div class="calendar-date">
+                            <span>{{ cell.date.day }}</span>
+                            {% if cell.items %}
+                                <a class="calendar-more-link" href="{{ url_for('dashboard', dashboard_month=dashboard_month.strftime('%Y-%m'), focus_date=cell.date.isoformat()) }}">보기</a>
+                            {% endif %}
+                        </div>
+                        <div class="calendar-events compact-calendar-events">
+                            {% for item in cell.visible_items %}
+                                <a class="calendar-item-chip {{ item.category }}" href="{{ url_for('dashboard', dashboard_month=dashboard_month.strftime('%Y-%m'), focus_date=cell.date.isoformat()) }}">
+                                    {{ item.title }}
+                                </a>
+                            {% endfor %}
+                            {% if cell.remaining_count %}
+                                <a class="calendar-item-more" href="{{ url_for('dashboard', dashboard_month=dashboard_month.strftime('%Y-%m'), focus_date=cell.date.isoformat()) }}">
+                                    +{{ cell.remaining_count }}건
+                                </a>
+                            {% endif %}
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% endfor %}
+
+        <div class="dashboard-detail-panel">
+            <div class="section-head">
+                <div>
+                    <p class="eyebrow">Selected Day</p>
+                    <h3>
+                        {% if dashboard_focused_date %}
+                            {{ dashboard_focused_date|date_kor }} 상세
+                        {% else %}
+                            날짜를 선택해 주세요
+                        {% endif %}
+                    </h3>
+                </div>
+            </div>
+
+            {% if dashboard_focused_items %}
+                <div class="stack-list">
+                    {% for item in dashboard_focused_items %}
+                        <a class="list-card detail-card {{ item.category }}" href="{{ item.url }}">
+                            <div class="list-head">
+                                <span class="legend-chip {{ item.category }}">{{ item.category_label }}</span>
+                                <span>{{ item.meta }}</span>
+                            </div>
+                            <strong>{{ item.title }}</strong>
+                            <p class="pre-line">{{ item.description }}</p>
+                        </a>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-box">해당 날짜에 등록된 학사 일정, 과제, 취업 정보가 없습니다.</div>
+            {% endif %}
+        </div>
+    </article>
+
     <article class="panel">
         <div class="section-head">
             <div>
@@ -75,27 +163,6 @@
                 </div>
             {% else %}
                 <div class="empty-box">등록된 공지가 없습니다.</div>
-            {% endfor %}
-        </div>
-    </article>
-
-    <article class="panel">
-        <div class="section-head">
-            <div>
-                <p class="eyebrow">Upcoming</p>
-                <h3>가까운 일정</h3>
-            </div>
-            <a class="ghost" href="{{ url_for('schedule') }}">달력 보기</a>
-        </div>
-        <div class="stack-list">
-            {% for event in upcoming_events %}
-                <div class="list-card compact">
-                    <strong>{{ event["title"] }}</strong>
-                    <span>{{ event["event_date"]|date_kor }}</span>
-                    <p>{{ event["description"] or "세부 설명 없음" }}</p>
-                </div>
-            {% else %}
-                <div class="empty-box">예정된 일정이 없습니다.</div>
             {% endfor %}
         </div>
     </article>

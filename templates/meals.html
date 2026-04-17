@@ -21,7 +21,33 @@
         <article class="panel meal-card">
             <p class="eyebrow">{{ meal["date"].strftime('%A') }}</p>
             <h3>{{ meal["date"].strftime('%m.%d') }}</h3>
-            <p class="pre-line">{{ meal["content"] }}</p>
+            <p class="muted">아침·점심·저녁이 있으면 모두 표시됩니다.</p>
+            <div class="meal-sections">
+                {% for section in meal["sections"] %}
+                    <section class="meal-section">
+                        <div class="meal-section-head">
+                            <strong>{{ section["name"] }}</strong>
+                            {% if section["calories"] %}
+                                <span>{{ section["calories"] }}</span>
+                            {% endif %}
+                        </div>
+                        {% if section["dishes"] %}
+                            <ul class="meal-dish-list">
+                                {% for dish in section["dishes"] %}
+                                    <li>{{ dish }}</li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                        {% if section["nutrition_lines"] %}
+                            <div class="meal-nutrition">
+                                {% for line in section["nutrition_lines"] %}
+                                    <p>{{ line }}</p>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </section>
+                {% endfor %}
+            </div>
         </article>
     {% endfor %}
 </section>

@@ -1,0 +1,69 @@
+﻿{% extends "base.html" %}
+{% block title %}구성원 관리{% endblock %}
+{% block content %}
+<section class="section-head">
+    <p class="eyebrow">Members</p>
+    <h2>{{ classroom.title }} 구성원 관리</h2>
+    <p class="muted">승인 대기 학생과 현재 구성원을 여기서 관리합니다.</p>
+</section>
+
+<section class="panel">
+    <div class="section-head compact">
+        <h3>승인 대기 학생</h3>
+    </div>
+    <div class="stack-list">
+        {% for membership in memberships if membership.status != 'approved' %}
+            <article class="member-row">
+                <div>
+                    <strong>{{ membership.user_name }}</strong>
+                    <p class="muted">{{ membership.user_email }} · {{ membership_status_labels.get(membership.status, membership.status) }}</p>
+                </div>
+                <div class="button-row wrap">
+                    <form method="post">
+                        <input type="hidden" name="membership_id" value="{{ membership.id }}">
+                        <input type="hidden" name="action" value="approve">
+                        <button type="submit">승인</button>
+                    </form>
+                    <form method="post">
+                        <input type="hidden" name="membership_id" value="{{ membership.id }}">
+                        <input type="hidden" name="action" value="reject">
+                        <button type="submit" class="danger">거절</button>
+                    </form>
+                </div>
+            </article>
+        {% else %}
+            <p class="muted">승인 대기 중인 학생이 없습니다.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="panel">
+    <div class="section-head compact">
+        <h3>현재 구성원</h3>
+    </div>
+    <div class="stack-list">
+        {% for membership in memberships if membership.status == 'approved' %}
+            <article class="member-row">
+                <div>
+                    <strong>{{ membership.user_name }}</strong>
+                    <p class="muted">{{ membership.user_email }} · {{ class_role_labels.get(membership.role, membership.role) }} · {{ membership_status_labels.get(membership.status, membership.status) }}</p>
+                </div>
+                <div class="button-row wrap">
+                    <form method="post" class="inline-form role-form">
+                        <input type="hidden" name="membership_id" value="{{ membership.id }}">
+                        <input type="hidden" name="action" value="role">
+                        <select name="role">
+                            {% for key, label in class_role_labels.items() %}
+                                <option value="{{ key }}" {% if membership.role == key %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="ghost">역할 저장</button>
+                    </form>
+                </div>
+            </article>
+        {% else %}
+            <p class="muted">아직 등록된 구성원이 없습니다.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

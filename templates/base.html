@@ -1,41 +1,56 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="ko">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}학급 운영 홈{% endblock %}</title>
+    <title>{% block title %}미림 클래스룸{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-<div class="page-shell">
-    <aside class="sidebar">
-        <div class="brand-card">
-            <p class="eyebrow">{{ settings.get('school_name', '학급 운영 홈') }}</p>
-            <h1>{{ settings.get('class_name', '3학년 1반') }}</h1>
+<div class="page-shell{% if request.endpoint in ['classes', 'archived_classes'] or not current_classroom %} page-shell-landing{% endif %}">
+    <aside class="sidebar{% if request.endpoint in ['classes', 'archived_classes'] or not current_classroom %} sidebar-landing{% endif %}">
+        <div class="brand-card{% if request.endpoint in ['classes', 'archived_classes'] or not current_classroom %} brand-card-landing{% endif %}">
+            <p class="eyebrow brand-eyebrow">MIRIM<br>Classroom</p>
+            <h1 class="{% if request.endpoint in ['classes', 'archived_classes'] or not current_classroom %}brand-title-landing{% endif %}">{% if request.endpoint in ['classes', 'archived_classes'] or not current_classroom %}MIRIM<br>Classroom{% else %}{{ current_classroom.title }}{% endif %}</h1>
             {% if g.user %}
-                <p class="muted">{{ g.user["name"] }} · {{ role_labels[g.user["role"]] }}</p>
+                <p class="muted">{{ g.user["name"] }} · {{ role_labels.get(g.user["role"], g.user["role"]) }}</p>
+                {% if current_classroom and request.endpoint not in ['classes', 'archived_classes'] %}
+                    <p class="muted">학급 링크 <code>/c/{{ current_classroom.slug }}</code></p>
+                {% endif %}
             {% endif %}
         </div>
 
         {% if g.user %}
-            <nav class="nav-list">
-                <a class="{% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}">대시보드</a>
-                <a class="{% if request.endpoint in ['schedule', 'edit_event'] %}active{% endif %}" href="{{ url_for('schedule') }}">학사 일정</a>
-                <a class="{% if request.endpoint == 'employment' %}active{% endif %}" href="{{ url_for('employment') }}">취업 정보</a>
-                <a class="{% if request.endpoint == 'meals' %}active{% endif %}" href="{{ url_for('meals') }}">급식</a>
-                <a class="{% if request.endpoint == 'assignments' %}active{% endif %}" href="{{ url_for('assignments') }}">과제 관리</a>
-                <a class="{% if request.endpoint == 'portfolios' %}active{% endif %}" href="{{ url_for('portfolios') }}">포트폴리오</a>
-                <a class="{% if request.endpoint == 'rules' %}active{% endif %}" href="{{ url_for('rules') }}">학급 규칙</a>
-                <a class="{% if request.endpoint == 'penalties' %}active{% endif %}" href="{{ url_for('penalties') }}">주간 패널티</a>
-                {% if g.user["role"] == "admin" %}
-                    <a class="{% if request.endpoint == 'admin' %}active{% endif %}" href="{{ url_for('admin') }}">관리자</a>
-                {% endif %}
-                <a href="{{ url_for('logout') }}">로그아웃</a>
-            </nav>
+            {% if request.endpoint in ['classes', 'archived_classes'] or not current_classroom %}
+                <nav class="nav-list landing-nav">
+                    <a class="{% if request.endpoint == 'classes' %}active{% endif %}" href="{{ url_for('classes') }}">학급 목록</a>
+                    <a class="{% if request.endpoint == 'archived_classes' %}active{% endif %}" href="{{ url_for('archived_classes') }}">보관된 학급 목록</a>
+                    <a href="{{ url_for('logout') }}">로그아웃</a>
+                </nav>
+            {% else %}
+                <nav class="nav-list">
+                    <a class="{% if request.endpoint in ['classes', 'open_classroom', 'classroom_members'] %}active{% endif %}" href="{{ url_for('classes') }}">학급 선택</a>
+                    <a class="{% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}">대시보드</a>
+                    <a class="{% if request.endpoint in ['schedule', 'edit_event'] %}active{% endif %}" href="{{ url_for('schedule') }}">학사 일정</a>
+                    <a class="{% if request.endpoint == 'employment' %}active{% endif %}" href="{{ url_for('employment') }}">취업 정보</a>
+                    <a class="{% if request.endpoint == 'meals' %}active{% endif %}" href="{{ url_for('meals') }}">급식</a>
+                    <a class="{% if request.endpoint == 'assignments' %}active{% endif %}" href="{{ url_for('assignments') }}">과제 관리</a>
+                    <a class="{% if request.endpoint == 'portfolios' %}active{% endif %}" href="{{ url_for('portfolios') }}">포트폴리오</a>
+                    <a class="{% if request.endpoint == 'rules' %}active{% endif %}" href="{{ url_for('rules') }}">학급 규칙</a>
+                    <a class="{% if request.endpoint == 'penalties' %}active{% endif %}" href="{{ url_for('penalties') }}">주간 패널티</a>
+                    {% if g.user["role"] in ["admin", "teacher"] %}
+                        <a class="{% if request.endpoint == 'classroom_members' %}active{% endif %}" href="{{ url_for('classroom_members', classroom_id=current_classroom.id) }}">구성원 관리</a>
+                    {% endif %}
+                    {% if g.user["role"] == "admin" %}
+                        <a class="{% if request.endpoint == 'admin' %}active{% endif %}" href="{{ url_for('admin') }}">관리자 설정</a>
+                    {% endif %}
+                    <a href="{{ url_for('logout') }}">로그아웃</a>
+                </nav>
+            {% endif %}
         {% endif %}
     </aside>
 
-    <main class="content">
+    <main class="content{% if request.endpoint in ['classes', 'archived_classes'] or not current_classroom %} content-landing{% endif %}">
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
                 <div class="flash-stack">

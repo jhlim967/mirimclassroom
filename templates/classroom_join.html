@@ -1,0 +1,26 @@
+﻿{% extends "base.html" %}
+{% block title %}학급 참여{% endblock %}
+{% block content %}
+<section class="hero-card join-card">
+    <div>
+        <p class="eyebrow">Join Classroom</p>
+        <h2>{{ classroom.title }}</h2>
+        <p class="lead">학급 코드 <code>{{ classroom.slug }}</code></p>
+        <p class="muted">링크로 바로 들어온 학생은 가입 신청을 보내고, 교사가 승인하면 대시보드에 들어갈 수 있습니다.</p>
+    </div>
+
+    <div class="panel form-panel">
+        {% if membership and membership.status == 'approved' %}
+            <p>이미 이 학급에 승인되어 있습니다.</p>
+            <a class="ghost" href="{{ url_for('open_classroom', slug=classroom.slug) }}">대시보드로 이동</a>
+        {% elif membership %}
+            <p>현재 상태: <strong>{{ membership_status_labels.get(membership.status, membership.status) }}</strong></p>
+            <a class="ghost" href="{{ url_for('classes') }}">학급 목록으로 돌아가기</a>
+        {% else %}
+            <form method="post" action="{{ url_for('join_classroom', slug=classroom.slug) }}">
+                <button type="submit">이 학급에 가입 신청</button>
+            </form>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

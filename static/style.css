@@ -73,6 +73,7 @@ select {
 .brand-card {
     padding: 24px;
     margin-bottom: 20px;
+    overflow: hidden;
 }
 
 .brand-card h1,
@@ -85,7 +86,20 @@ select {
 
 .brand-card h1 {
     margin: 6px 0 8px;
-    font-size: 2rem;
+    font-size: clamp(1.6rem, 3.6vw, 2.15rem);
+    line-height: 1.05;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+}
+
+.brand-card-landing {
+    padding: 20px 18px;
+}
+
+.brand-title-landing {
+    font-size: clamp(1.1rem, 1.2rem + 1vw, 1.8rem) !important;
+    line-height: 1.02;
+    letter-spacing: -0.05em;
 }
 
 .nav-list {
@@ -135,6 +149,11 @@ select {
     letter-spacing: 0.16em;
     font-size: 0.78rem;
     font-weight: 700;
+}
+
+.brand-eyebrow {
+    line-height: 1.2;
+    letter-spacing: 0.12em;
 }
 
 .lead,
@@ -198,11 +217,13 @@ button,
     gap: 8px;
     border: 0;
     border-radius: 999px;
-    padding: 11px 16px;
+    min-height: 44px;
+    padding: 11px 18px;
     background: var(--accent);
     color: white;
     cursor: pointer;
     transition: transform 0.2s ease, opacity 0.2s ease;
+    white-space: nowrap;
 }
 
 button:hover,
@@ -401,6 +422,11 @@ button:hover,
     outline: 2px solid rgba(18, 124, 102, 0.3);
 }
 
+.dashboard-calendar-cell.selected {
+    border-color: rgba(18, 124, 102, 0.35);
+    box-shadow: inset 0 0 0 1px rgba(18, 124, 102, 0.22);
+}
+
 .muted-cell {
     opacity: 0.45;
 }
@@ -422,6 +448,92 @@ button:hover,
     border-radius: 12px;
     background: rgba(244, 185, 66, 0.18);
     font-size: 0.9rem;
+}
+
+.calendar-month-label {
+    display: inline-flex;
+    align-items: center;
+    font-weight: 700;
+    color: var(--accent-strong);
+}
+
+.calendar-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.legend-chip,
+.calendar-item-chip,
+.calendar-item-more,
+.calendar-more-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.legend-chip {
+    padding: 6px 10px;
+    background: rgba(29, 36, 51, 0.08);
+}
+
+.legend-chip.academic,
+.calendar-item-chip.academic {
+    background: rgba(244, 185, 66, 0.2);
+    color: #8a5d00;
+}
+
+.legend-chip.assignment,
+.calendar-item-chip.assignment {
+    background: rgba(18, 124, 102, 0.16);
+    color: var(--accent-strong);
+}
+
+.legend-chip.employment,
+.calendar-item-chip.employment {
+    background: rgba(47, 94, 181, 0.14);
+    color: #274a8b;
+}
+
+.compact-calendar-events {
+    gap: 6px;
+}
+
+.calendar-item-chip,
+.calendar-item-more {
+    width: 100%;
+    justify-content: flex-start;
+    padding: 6px 10px;
+    font-size: 0.78rem;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.calendar-item-more,
+.calendar-more-link {
+    color: var(--muted);
+    background: rgba(29, 36, 51, 0.06);
+}
+
+.calendar-more-link {
+    padding: 4px 8px;
+}
+
+.dashboard-detail-panel {
+    display: grid;
+    gap: 16px;
+    margin-top: 22px;
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
+}
+
+.detail-card {
+    display: grid;
+    gap: 12px;
 }
 
 .rule-list {
@@ -499,6 +611,68 @@ button:hover,
     color: var(--muted);
 }
 
+.meal-card {
+    align-content: start;
+}
+
+.meal-card h3 {
+    margin: 0;
+}
+
+.meal-sections {
+    display: grid;
+    gap: 14px;
+}
+
+.meal-section {
+    display: grid;
+    gap: 10px;
+    padding: 14px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.62);
+    border: 1px solid var(--line);
+}
+
+.meal-section-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: baseline;
+}
+
+.meal-section-head strong {
+    color: var(--accent-strong);
+}
+
+.meal-section-head span {
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.meal-dish-list {
+    margin: 0;
+    padding-left: 18px;
+    display: grid;
+    gap: 6px;
+}
+
+.meal-dish-list li {
+    line-height: 1.45;
+}
+
+.meal-nutrition {
+    display: grid;
+    gap: 4px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--line);
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.meal-nutrition p {
+    margin: 0;
+}
+
 table {
     width: 100%;
     border-collapse: collapse;
@@ -528,5 +702,423 @@ td {
 
     .content {
         padding: 20px;
+    }
+}
+
+.nav-empty {
+    padding: 12px 16px;
+    border-radius: 16px;
+    background: rgba(29, 36, 51, 0.05);
+    color: var(--muted);
+}
+
+.button-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: stretch;
+}
+
+.button-row > form {
+    display: flex;
+    margin: 0;
+}
+
+.button-row > a,
+.button-row > form > button,
+.button-row > button {
+    height: 100%;
+}
+
+.auth-panel,
+.join-card,
+.signup-card {
+    align-self: start;
+}
+
+.classroom-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.classroom-card,
+.member-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    padding: 18px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.55);
+    border: 1px solid var(--line);
+}
+
+.classroom-card.pending {
+    background: rgba(244, 185, 66, 0.12);
+}
+
+.member-row {
+    align-items: flex-start;
+}
+
+.wrap {
+    flex-wrap: wrap;
+}
+
+.role-form {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+}
+
+@media (max-width: 980px) {
+    .page-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .login-card,
+    .classroom-grid,
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .brand-card {
+        padding: 20px;
+    }
+
+    .brand-card h1 {
+        font-size: clamp(1.45rem, 7vw, 1.9rem);
+    }
+}
+
+.page-shell-landing {
+    grid-template-columns: minmax(210px, 250px) minmax(0, 1fr);
+}
+
+.sidebar-landing {
+    background: rgba(255, 250, 242, 0.82);
+}
+
+.landing-nav a {
+    background: rgba(255, 255, 255, 0.48);
+}
+
+.content-landing {
+    align-content: start;
+    width: 100%;
+}
+
+.landing-head {
+    margin-bottom: -8px;
+}
+
+.classes-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+}
+
+.quick-create {
+    position: relative;
+}
+
+.quick-create-button {
+    list-style: none;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent);
+    color: white;
+    font-size: 2rem;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+}
+
+.quick-create summary::-webkit-details-marker {
+    display: none;
+}
+
+.quick-create-panel {
+    position: absolute;
+    top: 68px;
+    right: 0;
+    width: min(520px, 92vw);
+    z-index: 20;
+}
+
+.landing-info-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.55);
+    border: 1px solid var(--line);
+}
+
+.info-row p,
+.info-row strong {
+    margin: 0;
+}
+
+.meal-preview-row {
+    align-items: center;
+}
+
+@media (max-width: 980px) {
+    .landing-info-grid,
+    .classes-head {
+        grid-template-columns: 1fr;
+        display: grid;
+    }
+
+    .quick-create-panel {
+        position: static;
+        width: 100%;
+        margin-top: 12px;
+    }
+}
+
+.landing-hero {
+    grid-template-columns: 1.3fr auto;
+    align-items: start;
+    width: 100%;
+}
+
+.landing-showcase {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(320px, 0.85fr);
+    gap: 22px;
+    align-items: start;
+    width: 100%;
+}
+
+.classes-panel {
+    padding: 26px;
+}
+
+.classroom-stack {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+}
+
+.featured-classroom-card {
+    background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.88), rgba(241, 249, 245, 0.72)),
+        var(--surface);
+    padding: 16px 18px;
+}
+
+.classroom-meta {
+    display: grid;
+    gap: 4px;
+    align-content: start;
+}
+
+.classroom-meta strong {
+    font-size: 1rem;
+}
+
+.classroom-slug {
+    display: inline-flex;
+    width: fit-content;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: rgba(18, 124, 102, 0.12);
+    color: var(--accent-strong);
+    font-weight: 700;
+    font-size: 0.88rem;
+}
+
+.info-panel {
+    padding: 24px;
+    align-self: start;
+}
+
+.event-row,
+.meal-preview-row {
+    align-items: center;
+}
+
+.info-chip,
+.meal-preview-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: rgba(18, 124, 102, 0.1);
+    color: var(--accent-strong);
+    font-size: 0.88rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.meal-preview-badge {
+    background: rgba(244, 185, 66, 0.18);
+    color: #8a5b00;
+}
+
+.quick-create[open] .quick-create-button {
+    background: var(--accent-strong);
+    transform: rotate(45deg);
+}
+
+.quick-create-button {
+    transition: transform 0.2s ease, background 0.2s ease;
+}
+
+@media (max-width: 980px) {
+    .landing-hero,
+    .landing-showcase,
+    .landing-info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .classes-head {
+        gap: 14px;
+    }
+
+    .quick-create {
+        width: 100%;
+    }
+
+    .quick-create-button {
+        width: 100%;
+        border-radius: 18px;
+        font-size: 1.5rem;
+    }
+}
+
+.with-link {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.today-meal-card {
+    display: grid;
+    gap: 14px;
+    padding: 18px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.58);
+    border: 1px solid var(--line);
+}
+
+.meal-preview-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.meal-preview-list {
+    margin: 0;
+    padding-left: 18px;
+    display: grid;
+    gap: 8px;
+}
+
+.meal-preview-list li {
+    line-height: 1.45;
+}
+
+.classes-panel .section-head,
+.info-panel .section-head,
+.info-panel .stack-list,
+.info-panel .today-meal-card {
+    align-content: start;
+}
+
+body.modal-open {
+    overflow: hidden;
+}
+
+.meal-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: rgba(20, 28, 40, 0.42);
+    backdrop-filter: blur(4px);
+    overflow-y: auto;
+}
+
+.meal-modal-overlay[hidden] {
+    display: none;
+}
+
+.meal-modal-card {
+    width: min(1100px, 92vw);
+    max-height: calc(100vh - 48px);
+    display: grid;
+    gap: 18px;
+    padding: 24px;
+    border-radius: 24px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    overflow-y: auto;
+}
+
+.meal-modal-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    max-height: 75vh;
+    overflow: auto;
+    padding-right: 4px;
+}
+
+@media (max-width: 980px) {
+    .classroom-card,
+    .member-row,
+    .info-row,
+    .meal-preview-top,
+    .with-link {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .button-row {
+        width: 100%;
+    }
+
+    .button-row > a,
+    .button-row > form {
+        width: 100%;
+    }
+
+    .button-row > a.ghost,
+    .button-row > form > button,
+    .button-row > button {
+        width: 100%;
+    }
+
+    .meal-modal-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .meal-modal-overlay {
+        padding: 14px;
+    }
+
+    .meal-modal-card {
+        width: 100%;
+        max-height: calc(100vh - 28px);
+        padding: 18px;
     }
 }

@@ -1,0 +1,36 @@
+﻿{% extends "base.html" %}
+{% block title %}보관된 학급 목록{% endblock %}
+{% block content %}
+<section class="section-head landing-head" id="archived-classes">
+    <p class="eyebrow">Archived</p>
+    <h2>보관된 학급 목록</h2>
+    <p class="muted">보관된 학급은 일반 목록에서 숨겨지고, 여기서 다시 복원할 수 있습니다.</p>
+</section>
+
+<section class="panel landing-panel">
+    <div class="stack-list">
+        {% for classroom in archived_classrooms %}
+            <article class="classroom-card pending">
+                <div>
+                    <strong>{{ classroom.title }}</strong>
+                    <p class="muted"><code>{{ classroom.slug }}</code> · 보관됨</p>
+                </div>
+                <div class="button-row">
+                    {% if classroom.can_archive %}
+                        <form method="post" action="{{ url_for('restore_classroom', classroom_id=classroom.id) }}">
+                            <button type="submit">복원</button>
+                        </form>
+                    {% endif %}
+                    {% if classroom.can_delete %}
+                        <form method="post" action="{{ url_for('delete_classroom', classroom_id=classroom.id) }}">
+                            <button type="submit" class="danger">삭제</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </article>
+        {% else %}
+            <p class="muted">보관된 학급이 없습니다.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
